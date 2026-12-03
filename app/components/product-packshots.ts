@@ -1,5 +1,13 @@
 import type { Product } from "@/lib/products";
 
+const emeraldVessels: Record<string, string> = {
+  "premium-reeds": "emerald-reeds-premium",
+  "luxury-reeds-500": "emerald-reeds-500",
+  "luxury-reeds-1000": "emerald-reeds-1000",
+  "luxury-reeds-2800": "emerald-reeds-2800",
+  candles: "emerald-candle",
+};
+
 const conceptPhotos: Record<string, string> = {
   "car-diffusers": "car-diffuser",
   "bundle-car-diffusers": "car-diffuser",
@@ -10,10 +18,6 @@ const conceptPhotos: Record<string, string> = {
   "car-cartridges": "car-cartridge",
   "mino-oils": "mino-oil",
   samples: "sample",
-  "premium-reeds": "reeds-premium",
-  "luxury-reeds-500": "reeds-500",
-  "luxury-reeds-1000": "reeds-1000",
-  "luxury-reeds-2800": "reeds-2800",
   "premium-reeds-refill": "reeds-premium-refill",
   "luxury-reeds-refill": "reeds-luxury-refill",
   "premium-spray": "spray-premium",
@@ -21,12 +25,14 @@ const conceptPhotos: Record<string, string> = {
 };
 
 export function productPackshot(product: Product) {
-  const concept = conceptPhotos[product.collection];
+  const emeraldVessel = emeraldVessels[product.collection];
+  const concept = emeraldVessel ?? conceptPhotos[product.collection];
   const count = product.collection === "bundle-car-diffusers" ? 2 : product.collection === "scent-trio" ? 3 : 1;
 
   return {
     src: concept ? `/products/packshots/${concept}.webp` : product.image,
     isConcept: Boolean(concept),
+    hasEmeraldVessel: Boolean(emeraldVessel),
     count,
   };
 }

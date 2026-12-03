@@ -1,9 +1,15 @@
 import Image from "next/image";
 import type { Product } from "@/lib/products";
+import { ProductPhoto } from "../components/ProductPhoto";
+import { productPackshot } from "../components/product-packshots";
 import { categoryOf } from "./catalog";
 import styles from "./store.module.css";
 
 export function Packshot({ product, large = false }: { product: Product; large?: boolean }) {
+  if (productPackshot(product).hasEmeraldVessel) {
+    return <ProductPhoto product={product} size={large ? "hero" : "card"} />;
+  }
+
   return (
     <div className={styles.packshot}>
       <Image
