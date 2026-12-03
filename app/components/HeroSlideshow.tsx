@@ -42,7 +42,7 @@ export function HeroSlideshow() {
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
-      if (reducedMotion.matches || section.current?.matches(":hover, :focus-within")) return;
+      if (reducedMotion.matches || section.current?.matches(":focus-within")) return;
       setActiveIndex((index) => (index + 1) % slides.length);
     }, slideDuration);
 
