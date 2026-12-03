@@ -35,34 +35,53 @@ const slides = [
 const slideDuration = 5_600;
 
 export function HeroSlideshow() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [step, setStep] = useState(0);
   const section = useRef<HTMLElement>(null);
-  const slide = slides[activeIndex];
+  const activeIndex = step % slides.length;
+  const previousIndex = (activeIndex + slides.length - 1) % slides.length;
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
       if (reducedMotion.matches || section.current?.matches(":focus-within")) return;
-      setActiveIndex((index) => (index + 1) % slides.length);
+      setStep((current) => current + 1);
     }, slideDuration);
 
     return () => window.clearInterval(timer);
   }, []);
 
   return (
-    <section ref={section} className="bg-neutral-100" aria-label="Product slideshow">
-      <Link href={slide.href} className="relative block aspect-[3/2] w-full sm:max-h-[64vh] lg:max-h-[72vh]">
-        <Image
-          key={slide.src}
-          src={slide.src}
-          alt={slide.alt}
-          fill
-          preload={activeIndex === 0}
-          loading={activeIndex === 0 ? undefined : "eager"}
-          sizes="(min-width: 1024px) min(100vw, 108vh), (min-width: 640px) min(100vw, 96vh), 100vw"
-          className="hero-slide-image object-contain"
-        />
-      </Link>
+    <section
+      ref={section}
+      className="relative aspect-[3/2] w-full overflow-hidden bg-neutral-100 sm:max-h-[64vh] lg:max-h-[72vh]"
+      aria-label="Product slideshow"
+    >
+      {slides.map((slide, index) => {
+        const active = index === activeIndex;
+        const position = active
+          ? step === 0 ? "initial" : "entering"
+          : step > 0 && index === previousIndex ? "exiting" : "hidden";
+        return (
+          <Link
+            key={slide.src}
+            href={slide.href}
+            className="hero-slide-panel absolute inset-0"
+            data-position={position}
+            aria-hidden={!active}
+            tabIndex={active ? undefined : -1}
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              preload={index === 0}
+              loading={index === 0 ? undefined : "eager"}
+              sizes="(min-width: 1024px) min(100vw, 108vh), (min-width: 640px) min(100vw, 96vh), 100vw"
+              className="object-contain"
+            />
+          </Link>
+        );
+      })}
     </section>
   );
 }
