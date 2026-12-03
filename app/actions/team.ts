@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { requireAdmin, requireTenant } from "@/lib/auth/session";
 import { publicError } from "@/lib/auth/crypto";
 import { inviteSchema } from "@/lib/validations";
@@ -24,7 +24,7 @@ export async function createInviteAction(
     return publicError("You are already in this company.");
   }
 
-  const existingUser = await prisma.user.findUnique({
+  const existingUser = await getPrisma().user.findUnique({
     where: { email },
     include: { memberships: true },
   });
@@ -35,10 +35,10 @@ export async function createInviteAction(
   const token = randomBytes(24).toString("hex");
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-  await prisma.invite.deleteMany({
+  await getPrisma().invite.deleteMany({
     where: { companyId: admin.companyId, email },
   });
-  await prisma.invite.create({
+  await getPrisma().invite.create({
     data: {
       companyId: admin.companyId,
       email,
@@ -59,16 +59,16 @@ export async function removeMemberAction(formData: FormData): Promise<void> {
   const membershipId = String(formData.get("membershipId") || "");
   if (!membershipId) return;
 
-  const membership = await prisma.membership.findFirst({
+  const membership = await getPrisma().membership.findFirst({
     where: { id: membershipId, companyId: admin.companyId },
   });
   if (!membership) return;
   if (membership.userId === admin.userId) return;
 
-  await prisma.$transaction([
-    prisma.session.deleteMany({ where: { userId: membership.userId } }),
-    prisma.membership.delete({ where: { id: membership.id } }),
-    prisma.user.delete({ where: { id: membership.userId } }),
+  await getPrisma().$transaction([
+    getPrisma().session.deleteMany({ where: { userId: membership.userId } }),
+    getPrisma().membership.delete({ where: { id: membership.id } }),
+    getPrisma().user.delete({ where: { id: membership.userId } }),
   ]);
   revalidatePath("/dashboard/team");
 }
@@ -76,13 +76,13 @@ export async function removeMemberAction(formData: FormData): Promise<void> {
 export async function listTeam() {
   const tenant = await requireTenant();
   const [members, invites] = await Promise.all([
-    prisma.membership.findMany({
+    getPrisma().membership.findMany({
       where: { companyId: tenant.companyId },
       include: { user: { select: { name: true, email: true } } },
       orderBy: { createdAt: "asc" },
     }),
     tenant.role === "ADMIN"
-      ? prisma.invite.findMany({
+      ? getPrisma().invite.findMany({
           where: { companyId: tenant.companyId, expiresAt: { gt: new Date() } },
           orderBy: { createdAt: "desc" },
         })

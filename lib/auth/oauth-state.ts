@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { authSecret } from "./crypto";
 
 type OAuthStatePayload = {
   next: string;
@@ -6,10 +7,6 @@ type OAuthStatePayload = {
   inviteToken?: string;
   nonce: string;
 };
-
-function authSecret() {
-  return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "skydust-dev-auth-secret-change-me";
-}
 
 function sign(data: string) {
   return createHmac("sha256", authSecret()).update(data).digest("base64url");
@@ -76,7 +73,7 @@ export function parsePendingGoogleToken(token: string) {
 }
 
 export function sanitizeNext(next?: string | null) {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/dashboard";
+  if (!next?.startsWith("/") || next.startsWith("//") || /[\\\u0000-\u001f]/.test(next)) return "/dashboard";
   return next;
 }
 

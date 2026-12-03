@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../components/SiteChrome";
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { SignUpForm } from "./SignUpForm";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function SignUpPage({
   const { invite, error } = await searchParams;
   let inviteEmail: string | undefined;
   if (invite) {
-    const row = await prisma.invite.findUnique({ where: { token: invite } });
+    const row = await getPrisma().invite.findUnique({ where: { token: invite } });
     if (!row || row.expiresAt < new Date()) notFound();
     inviteEmail = row.email;
   }

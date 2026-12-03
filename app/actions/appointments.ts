@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { getTenantContext } from "@/lib/auth/session";
 import { publicError } from "@/lib/auth/crypto";
 import { appointmentSchema } from "@/lib/validations";
@@ -24,7 +24,7 @@ export async function createAppointmentAction(
   const tenant = await getTenantContext();
 
   try {
-    await prisma.appointment.create({
+    await getPrisma().appointment.create({
       data: {
         name: parsed.data.name,
         email: parsed.data.email,
@@ -43,7 +43,7 @@ export async function createAppointmentAction(
 export async function listCompanyAppointments() {
   const { requireTenant } = await import("@/lib/auth/session");
   const tenant = await requireTenant();
-  return prisma.appointment.findMany({
+  return getPrisma().appointment.findMany({
     where: { companyId: tenant.companyId },
     orderBy: { createdAt: "desc" },
     take: 50,

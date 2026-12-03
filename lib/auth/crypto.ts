@@ -25,8 +25,12 @@ export function createSessionToken() {
   return randomBytes(32).toString("hex");
 }
 
-function authSecret() {
-  return process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || DEV_SECRET;
+export function authSecret() {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (process.env.VERCEL === "1" && !secret) {
+    throw new Error("AUTH_SECRET is required on Vercel.");
+  }
+  return secret || DEV_SECRET;
 }
 
 export function hashSessionToken(token: string) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { exchangeGoogleCode, fetchGoogleProfile } from "@/lib/auth/google";
 import {
   createPendingGoogleToken,
@@ -44,18 +44,18 @@ export async function GET(request: Request) {
     const email = profile.email.toLowerCase();
 
     const existing =
-      (await prisma.user.findUnique({
+      (await getPrisma().user.findUnique({
         where: { googleId: profile.sub },
         include: { memberships: true },
       })) ||
-      (await prisma.user.findUnique({
+      (await getPrisma().user.findUnique({
         where: { email },
         include: { memberships: true },
       }));
 
     if (existing) {
       if (!existing.googleId) {
-        await prisma.user.update({
+        await getPrisma().user.update({
           where: { id: existing.id },
           data: {
             googleId: profile.sub,

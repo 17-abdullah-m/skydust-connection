@@ -12,9 +12,11 @@
     "db:push": "prisma db push"
   },
   "dependencies": {
+    "@prisma/adapter-libsql": "6.16.3",
     "@prisma/client": "6.16.3",
     "bcryptjs": "^3.0.3",
     "firebase": "^12.18.0",
+    "jose": "6.2.19",
     "next": "16.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",

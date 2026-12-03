@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { verifyFirebaseGoogleToken } from "@/lib/auth/firebase-google";
+import { getPrisma } from "@/lib/db";
 import {
   createUserSession,
   destroyCurrentSession,
@@ -19,6 +20,7 @@ import {
   createPendingGoogleToken,
   parsePendingGoogleToken,
   pendingGoogleCookieName,
+  sanitizeNext,
 } from "@/lib/auth/oauth-state";
 import { cookies } from "next/headers";
 import { loginSchema, signUpSchema } from "@/lib/validations";
@@ -44,7 +46,7 @@ export async function signUpAction(
   let userId: string;
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await getPrisma().user.findUnique({ where: { email } });
     if (existing) {
       return publicError("An account with this email already exists.");
     }
@@ -52,7 +54,7 @@ export async function signUpAction(
     const passwordHash = await hashPassword(password);
 
     if (inviteToken) {
-      const invite = await prisma.invite.findUnique({ where: { token: inviteToken } });
+      const invite = await getPrisma().invite.findUnique({ where: { token: inviteToken } });
       if (!invite || invite.expiresAt < new Date()) {
         return publicError("This invite link is invalid or has expired.");
       }
@@ -60,7 +62,7 @@ export async function signUpAction(
         return publicError("Use the email address this invite was sent to.");
       }
 
-      const user = await prisma.user.create({
+      const user = await getPrisma().user.create({
         data: {
           name,
           email,
@@ -73,19 +75,19 @@ export async function signUpAction(
           },
         },
       });
-      await prisma.invite.delete({ where: { id: invite.id } });
+      await getPrisma().invite.delete({ where: { id: invite.id } });
       userId = user.id;
     } else {
       if (!companyName) {
         return publicError("Enter a company name.");
       }
-      const company = await prisma.company.create({
+      const company = await getPrisma().company.create({
         data: {
           name: companyName,
           slug: slugifyCompany(companyName),
         },
       });
-      const user = await prisma.user.create({
+      const user = await getPrisma().user.create({
         data: {
           name,
           email,
@@ -121,7 +123,7 @@ export async function loginAction(
 
   let userId: string;
   try {
-    const user = await prisma.user.findUnique({
+    const user = await getPrisma().user.findUnique({
       where: { email: parsed.data.email },
       include: { memberships: true },
     });
@@ -167,7 +169,7 @@ export async function completeGoogleSignUpAction(
 
   let userId: string;
   try {
-    const existing = await prisma.user.findFirst({
+    const existing = await getPrisma().user.findFirst({
       where: {
         OR: [{ googleId: profile.googleId }, { email: profile.email }],
       },
@@ -176,7 +178,7 @@ export async function completeGoogleSignUpAction(
     if (existing?.memberships.length) {
       userId = existing.id;
     } else if (inviteToken) {
-      const invite = await prisma.invite.findUnique({ where: { token: inviteToken } });
+      const invite = await getPrisma().invite.findUnique({ where: { token: inviteToken } });
       if (!invite || invite.expiresAt < new Date()) {
         return publicError("This invite link is invalid or has expired.");
       }
@@ -185,7 +187,7 @@ export async function completeGoogleSignUpAction(
       }
 
       const user = existing
-        ? await prisma.user.update({
+        ? await getPrisma().user.update({
             where: { id: existing.id },
             data: {
               googleId: profile.googleId,
@@ -199,7 +201,7 @@ export async function completeGoogleSignUpAction(
               },
             },
           })
-        : await prisma.user.create({
+        : await getPrisma().user.create({
             data: {
               name: profile.name,
               email: profile.email,
@@ -213,17 +215,17 @@ export async function completeGoogleSignUpAction(
               },
             },
           });
-      await prisma.invite.delete({ where: { id: invite.id } });
+      await getPrisma().invite.delete({ where: { id: invite.id } });
       userId = user.id;
     } else {
-      const company = await prisma.company.create({
+      const company = await getPrisma().company.create({
         data: {
           name: companyName,
           slug: slugifyCompany(companyName),
         },
       });
       const user = existing
-        ? await prisma.user.update({
+        ? await getPrisma().user.update({
             where: { id: existing.id },
             data: {
               googleId: profile.googleId,
@@ -234,7 +236,7 @@ export async function completeGoogleSignUpAction(
               },
             },
           })
-        : await prisma.user.create({
+        : await getPrisma().user.create({
             data: {
               name: profile.name,
               email: profile.email,
@@ -267,65 +269,42 @@ export async function syncFirebaseGoogleSessionAction(input: {
   inviteToken?: string;
   next?: string;
 }): Promise<FirebaseGoogleAuthResult> {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  if (!apiKey) {
-    return { ok: false, error: "Firebase API key is missing. Check NEXT_PUBLIC_FIREBASE_API_KEY." };
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  if (projectId !== "cloudust-d32d8") {
+    return { ok: false, error: "Google sign-in is unavailable. The Firebase project is misconfigured." };
   }
 
-  let verified: { uid: string; email: string; name: string; image?: string };
+  let verified: Awaited<ReturnType<typeof verifyFirebaseGoogleToken>>;
   try {
-    const res = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: input.idToken }),
-      },
-    );
-    if (!res.ok) {
-      return { ok: false, error: "Firebase token verification failed. Please try again." };
-    }
-    const data = (await res.json()) as {
-      users?: Array<{
-        localId: string;
-        email?: string;
-        displayName?: string;
-        photoUrl?: string;
-      }>;
-    };
-    const user = data.users?.[0];
-    if (!user || !user.email) {
-      return { ok: false, error: "No email associated with this Google account." };
-    }
-    verified = {
-      uid: user.localId,
-      email: user.email.toLowerCase(),
-      name: user.displayName || user.email.split("@")[0],
-      image: user.photoUrl || undefined,
-    };
-  } catch (err) {
-    console.error("Firebase token verification error:", err);
-    return { ok: false, error: "Could not verify Google authentication. Check network." };
+    verified = await verifyFirebaseGoogleToken(input.idToken, projectId);
+  } catch (error) {
+    console.error("Firebase Google token verification failed", authErrorCode(error));
+    return { ok: false, error: "Could not verify this Google sign-in. Try signing in again." };
   }
 
-  const safeNext = input.next && input.next.startsWith("/") && !input.next.startsWith("//")
-    ? input.next
-    : "/dashboard";
+  const safeNext = sanitizeNext(input.next);
 
   try {
-    const existing = await prisma.user.findFirst({
+    const existing = await getPrisma().user.findFirst({
       where: {
-        OR: [{ googleId: verified.uid }, { email: verified.email }],
+        OR: [{ googleId: { in: [verified.googleId, verified.firebaseUid] } }, { email: verified.email }],
       },
       include: { memberships: true },
     });
 
+    if (existing && (
+      existing.email !== verified.email ||
+      (existing.googleId && existing.googleId !== verified.googleId && existing.googleId !== verified.firebaseUid)
+    )) {
+      return { ok: false, error: "This Google account does not match the account on file." };
+    }
+
     if (existing && existing.memberships.length > 0) {
-      if (!existing.googleId || (verified.image && existing.image !== verified.image)) {
-        await prisma.user.update({
+      if (existing.googleId !== verified.googleId || (verified.image && existing.image !== verified.image)) {
+        await getPrisma().user.update({
           where: { id: existing.id },
           data: {
-            googleId: verified.uid,
+            googleId: verified.googleId,
             image: verified.image ?? existing.image,
           },
         });
@@ -335,7 +314,7 @@ export async function syncFirebaseGoogleSessionAction(input: {
     }
 
     if (input.inviteToken) {
-      const invite = await prisma.invite.findUnique({ where: { token: input.inviteToken } });
+      const invite = await getPrisma().invite.findUnique({ where: { token: input.inviteToken } });
       if (!invite || invite.expiresAt < new Date()) {
         return { ok: false, error: "This invite link is invalid or has expired." };
       }
@@ -347,10 +326,10 @@ export async function syncFirebaseGoogleSessionAction(input: {
       }
 
       const user = existing
-        ? await prisma.user.update({
+        ? await getPrisma().user.update({
             where: { id: existing.id },
             data: {
-              googleId: verified.uid,
+              googleId: verified.googleId,
               name: existing.name || verified.name,
               image: verified.image ?? existing.image,
               memberships: {
@@ -361,11 +340,11 @@ export async function syncFirebaseGoogleSessionAction(input: {
               },
             },
           })
-        : await prisma.user.create({
+        : await getPrisma().user.create({
             data: {
               name: verified.name,
               email: verified.email,
-              googleId: verified.uid,
+              googleId: verified.googleId,
               image: verified.image,
               memberships: {
                 create: {
@@ -376,13 +355,13 @@ export async function syncFirebaseGoogleSessionAction(input: {
             },
           });
 
-      await prisma.invite.delete({ where: { id: invite.id } });
+      await getPrisma().invite.delete({ where: { id: invite.id } });
       await createUserSession(user.id);
       return { ok: true, redirectTo: "/dashboard" };
     }
 
     const pendingToken = createPendingGoogleToken({
-      googleId: verified.uid,
+      googleId: verified.googleId,
       email: verified.email,
       name: verified.name,
       image: verified.image,
@@ -399,9 +378,19 @@ export async function syncFirebaseGoogleSessionAction(input: {
     return { ok: true, redirectTo: "/signup/google" };
   } catch (error) {
     if (isNextControlFlowError(error)) throw error;
-    console.error("syncFirebaseGoogleSessionAction error:", error);
-    return { ok: false, error: "Could not complete sign-in. Please try again." };
+    const code = authErrorCode(error);
+    console.error("Firebase Google sign-in account/session failed", code);
+    return { ok: false, error: code === "P2002"
+      ? "This account already exists. Try signing in again."
+      : "Google verified your identity, but SKYDUST could not open an account session. Please try again later." };
   }
+}
+
+function authErrorCode(error: unknown) {
+  if (typeof error === "object" && error !== null && "code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return error instanceof Error ? error.name : "UnknownError";
 }
 
 export async function logoutAction() {

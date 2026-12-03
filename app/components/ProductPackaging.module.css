@@ -1,0 +1,79 @@
+.stage {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.photo {
+  position: relative;
+  width: 56%;
+  height: 87%;
+}
+
+.photo img {
+  mix-blend-mode: multiply;
+}
+
+.carton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 47%;
+  height: 66%;
+  color: #1e4235;
+  background: #164336 url("/emerald/carton.webp") center / cover;
+  box-shadow: 5px 8px 13px #412c2224, inset 1px 1px 2px #ffffff32;
+}
+
+.carton::before {
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 7%;
+  content: "";
+  transform: skewY(-18deg);
+  transform-origin: right top;
+  background: #123b2f;
+}
+
+.carton[data-with-photo="true"] {
+  width: 34%;
+}
+
+.paper {
+  display: grid;
+  justify-items: center;
+  gap: 1cqw;
+  width: 88%;
+  padding: 4cqw 1cqw;
+  background: repeating-linear-gradient(112deg, #f3e9d3 0 2px, #efe5cf 2px 4px);
+  box-shadow: 0 2px 3px #0c32283d;
+  text-align: center;
+}
+
+.paper > span {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 4.4cqw;
+  font-weight: 700;
+  letter-spacing: .07em;
+}
+
+.paper strong {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 4.2cqw;
+  line-height: 1;
+}
+
+.paper small {
+  font-size: 2.4cqw;
+  line-height: 1.12;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 4% 4%;
+  color: #5f5b51;
+  text-align: center;
+  font-size: clamp(8px, 3cqw, 12px);
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireTenant } from "@/lib/auth/session";
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { formatPrice } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const tenant = await requireTenant();
   const [orderCount, appointmentCount, memberCount] = await Promise.all([
-    prisma.order.count({ where: { companyId: tenant.companyId } }),
-    prisma.appointment.count({ where: { companyId: tenant.companyId } }),
-    prisma.membership.count({ where: { companyId: tenant.companyId } }),
+    getPrisma().order.count({ where: { companyId: tenant.companyId } }),
+    getPrisma().appointment.count({ where: { companyId: tenant.companyId } }),
+    getPrisma().membership.count({ where: { companyId: tenant.companyId } }),
   ]);
-  const latest = await prisma.order.findMany({
+  const latest = await getPrisma().order.findMany({
     where: { companyId: tenant.companyId },
     orderBy: { createdAt: "desc" },
     take: 5,

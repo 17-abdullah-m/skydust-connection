@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import {
   createSessionToken,
   hashSessionToken,
@@ -33,7 +33,7 @@ export async function createUserSession(userId: string) {
   const token = createSessionToken();
   const tokenHash = hashSessionToken(token);
   const expiresAt = new Date(Date.now() + SESSION_MS);
-  await prisma.session.create({
+  await getPrisma().session.create({
     data: { tokenHash, userId, expiresAt },
   });
   const store = await cookies();
@@ -45,7 +45,7 @@ export async function destroyCurrentSession() {
   const token = store.get(sessionCookieName())?.value;
   if (token) {
     try {
-      await prisma.session.deleteMany({
+      await getPrisma().session.deleteMany({
         where: { tokenHash: hashSessionToken(token) },
       });
     } catch {
@@ -67,7 +67,7 @@ export async function getTenantContext(): Promise<TenantContext | null> {
     return null;
   }
 
-  const session = await prisma.session.findUnique({
+  const session = await getPrisma().session.findUnique({
     where: { tokenHash },
     include: {
       user: {
@@ -80,7 +80,7 @@ export async function getTenantContext(): Promise<TenantContext | null> {
 
   if (!session || session.expiresAt < new Date()) {
     if (session) {
-      await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+      await getPrisma().session.delete({ where: { id: session.id } }).catch(() => {});
     }
     return null;
   }

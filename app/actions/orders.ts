@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/db";
+import { getPrisma } from "@/lib/db";
 import { getTenantContext, requireTenant } from "@/lib/auth/session";
 import { publicError } from "@/lib/auth/crypto";
 import { checkoutSchema } from "@/lib/validations";
@@ -43,7 +43,7 @@ export async function placeOrderAction(
 
   const totalPkr = lines.reduce((sum, line) => sum + line.pricePkr * line.qty, 0);
 
-  const order = await prisma.order.create({
+  const order = await getPrisma().order.create({
     data: {
       companyId: tenant.companyId,
       userId: tenant.userId,
@@ -58,7 +58,7 @@ export async function placeOrderAction(
 
 export async function listCompanyOrders() {
   const tenant = await requireTenant();
-  return prisma.order.findMany({
+  return getPrisma().order.findMany({
     where: { companyId: tenant.companyId },
     include: { items: true, user: { select: { name: true, email: true } } },
     orderBy: { createdAt: "desc" },
@@ -68,7 +68,7 @@ export async function listCompanyOrders() {
 
 export async function getCompanyOrder(orderId: string) {
   const tenant = await requireTenant();
-  return prisma.order.findFirst({
+  return getPrisma().order.findFirst({
     where: { id: orderId, companyId: tenant.companyId },
     include: { items: true },
   });

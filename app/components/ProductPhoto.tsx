@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { type Product } from "@/lib/products";
 import { StockBadge } from "./StockBadge";
+import styles from "./ProductPackaging.module.css";
 
 type PhotoSize = "card" | "hero" | "thumb";
 
@@ -13,12 +14,14 @@ export function ProductPhoto({
   size?: PhotoSize;
   priority?: boolean;
 }) {
+  // The remaining catalog lines reuse photos across different hardware or capacities.
+  const hasMatchingPhoto = product.collection === "candles" || product.collection === "aroma-oils-diffusers";
   const sizes =
     size === "hero"
-      ? "(min-width: 1024px) 50vw, 100vw"
+      ? "(min-width: 1024px) 27vw, 56vw"
       : size === "thumb"
-        ? "96px"
-        : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw";
+        ? "54px"
+        : "(min-width: 1024px) 14vw, 28vw";
 
   return (
     <div
@@ -26,15 +29,33 @@ export function ProductPhoto({
         size === "thumb" ? "h-24 w-24" : "aspect-square"
       } ${product.stock <= 0 ? "grayscale-[0.35]" : ""}`}
     >
-      <div className="absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-110">
-        <Image
-          src={product.image}
-          alt={product.title}
-          fill
-          priority={priority}
-          sizes={sizes}
-          className="object-contain p-1 sm:p-2"
-        />
+      <div className={`${styles.stage} absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-105`}>
+        {hasMatchingPhoto && (
+          <div className={styles.photo}>
+            <Image
+              src={product.image}
+              alt={product.title}
+              fill
+              preload={priority}
+              sizes={sizes}
+              className="object-contain"
+            />
+          </div>
+        )}
+        <div
+          className={styles.carton}
+          data-with-photo={hasMatchingPhoto}
+          role="img"
+          aria-label={`${product.title}, ${product.volume}, packaging concept`}
+        >
+          <div className={styles.paper} aria-hidden="true">
+            <span>SKYDUST</span>
+            <strong>{product.scent}</strong>
+            <small>{product.labelKind}</small>
+            <small>{product.volume}</small>
+          </div>
+        </div>
+        {size !== "thumb" && <span className={styles.caption}>Packaging concept</span>}
       </div>
       {size !== "thumb" ? <StockBadge stock={product.stock} /> : null}
     </div>

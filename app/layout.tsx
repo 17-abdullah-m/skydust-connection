@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
-import { Cairo, Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { CartProvider } from "./components/CartProvider";
 import { LanguageProvider } from "./components/LanguageProvider";
 import { WhatsAppButton } from "./components/WhatsAppButton";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const arabic = Cairo({
+const geistSans = localFont({ src: "./fonts/geist-latin-wght-normal.woff2", variable: "--font-geist-sans", weight: "100 900" });
+const geistMono = localFont({ src: "./fonts/geist-mono-latin-wght-normal.woff2", variable: "--font-geist-mono", weight: "100 900" });
+const arabic = localFont({
+  src: [
+    { path: "./fonts/cairo-latin-wght-normal.woff2", weight: "200 1000" },
+    { path: "./fonts/cairo-arabic-wght-normal.woff2", weight: "200 1000" },
+  ],
   variable: "--font-cairo",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700"],
 });
-
-const display = Cormorant_Garamond({
+const display = localFont({
+  src: "../public/emerald/cormorant-garamond-latin-wght-normal.woff2",
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "300 700",
 });
 
 export const metadata: Metadata = {
