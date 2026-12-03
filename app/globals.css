@@ -40,27 +40,22 @@ html[dir="rtl"] body {
   animation-play-state: paused;
 }
 
-@keyframes hero-slide-enter {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+@keyframes hero-slide-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-@keyframes hero-slide-exit {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
+.hero-slide-track {
+  width: max-content;
+  animation: hero-slide-right 28s linear infinite;
 }
 
-.hero-slide-panel[data-position="hidden"] {
-  visibility: hidden;
-}
-
-.hero-slide-panel[data-position="entering"] {
-  animation: hero-slide-enter 550ms ease-in-out both;
-}
-
-.hero-slide-panel[data-position="exiting"] {
-  animation: hero-slide-exit 550ms ease-in-out both;
-  pointer-events: none;
+.hero-slide-track:hover {
+  animation-play-state: paused;
 }
 
 @keyframes collection-kenburns {
@@ -82,12 +77,8 @@ html[dir="rtl"] body {
 
 @media (prefers-reduced-motion: reduce) {
   .collection-kenburns,
-  .hero-slide-panel,
+  .hero-slide-track,
   .skydust-ticker {
     animation: none !important;
-  }
-
-  .hero-slide-panel[data-position="exiting"] {
-    visibility: hidden;
   }
 }
