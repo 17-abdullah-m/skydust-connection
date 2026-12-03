@@ -14,8 +14,11 @@ export function ProductPhoto({
   size?: PhotoSize;
   priority?: boolean;
 }) {
-  // The remaining catalog lines reuse photos across different hardware or capacities.
-  const hasMatchingPhoto = product.collection === "candles" || product.collection === "aroma-oils-diffusers";
+  // These catalog lines have photographs of the matching product family and scent.
+  const hasMatchingPhoto =
+    product.collection === "candles" ||
+    product.collection === "aroma-oils-diffusers" ||
+    product.collection === "room-diffusers";
   const sizes =
     size === "hero"
       ? "(min-width: 1024px) 27vw, 56vw"
@@ -29,7 +32,10 @@ export function ProductPhoto({
         size === "thumb" ? "h-24 w-24" : "aspect-square"
       } ${product.stock <= 0 ? "grayscale-[0.35]" : ""}`}
     >
-      <div className={`${styles.stage} absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-105`}>
+      <div
+        className={`${styles.stage} absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-105`}
+        data-collection={product.collection}
+      >
         {hasMatchingPhoto && (
           <div className={styles.photo}>
             <Image

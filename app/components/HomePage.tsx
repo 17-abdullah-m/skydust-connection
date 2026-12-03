@@ -36,7 +36,7 @@ export function HomePage() {
                   <div className="absolute inset-0 transition-transform duration-[850ms] ease-out group-hover:scale-110">
                     <Image
                       src={item.image}
-                      alt={item.title}
+                      alt=""
                       fill
                       sizes="(min-width: 768px) 20vw, 50vw"
                       className="collection-kenburns object-cover"

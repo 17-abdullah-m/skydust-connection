@@ -13,7 +13,7 @@ export function CollectionHub({
           <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100">
             <Image
               src={item.image}
-              alt={item.label}
+              alt=""
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               className="object-cover transition duration-700 ease-out group-hover:scale-110"

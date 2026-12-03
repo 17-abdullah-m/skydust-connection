@@ -1,9 +1,45 @@
 .stage {
+  --photo-background: #f6f4f0;
+  --carton-tint: transparent;
+  --carton-edge: #123b2f;
+  --paper-light: #f3e9d3;
+  --paper-dark: #efe5cf;
+  background-color: var(--photo-background);
   container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
   isolation: isolate;
+}
+
+.stage[data-collection="room-diffusers"] {
+  --photo-background: #eaece5;
+  --carton-tint: #45615652;
+}
+
+.stage[data-collection*="oils"] {
+  --photo-background: #f2ede2;
+  --carton-tint: #827a4c55;
+  --carton-edge: #394234;
+}
+
+.stage[data-collection*="reeds"] {
+  --photo-background: #eaf0ea;
+  --carton-tint: #4b77724d;
+}
+
+.stage[data-collection="candles"] {
+  --photo-background: #efebe9;
+  --carton-tint: #6d586a80;
+  --carton-edge: #42403f;
+  --paper-light: #f3ebe5;
+  --paper-dark: #efe6df;
+}
+
+.stage[data-collection$="-spray"] {
+  --photo-background: #edf0f1;
+  --carton-tint: #49738460;
+  --carton-edge: #31484b;
 }
 
 .photo {
@@ -23,7 +59,9 @@
   width: 47%;
   height: 66%;
   color: #1e4235;
-  background: #164336 url("/emerald/carton.webp") center / cover;
+  background:
+    linear-gradient(var(--carton-tint), var(--carton-tint)),
+    #164336 url("/emerald/carton.webp") center / cover;
   box-shadow: 5px 8px 13px #412c2224, inset 1px 1px 2px #ffffff32;
 }
 
@@ -34,7 +72,7 @@
   content: "";
   transform: skewY(-18deg);
   transform-origin: right top;
-  background: #123b2f;
+  background: var(--carton-edge);
 }
 
 .carton[data-with-photo="true"] {
@@ -47,7 +85,7 @@
   gap: 1cqw;
   width: 88%;
   padding: 4cqw 1cqw;
-  background: repeating-linear-gradient(112deg, #f3e9d3 0 2px, #efe5cf 2px 4px);
+  background: repeating-linear-gradient(112deg, var(--paper-light) 0 2px, var(--paper-dark) 2px 4px);
   box-shadow: 0 2px 3px #0c32283d;
   text-align: center;
 }
