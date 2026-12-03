@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 const slides = [
   {
@@ -31,29 +32,37 @@ const slides = [
   },
 ];
 
-const loop = [...slides, ...slides];
+const slideDuration = 5_600;
 
 export function HeroSlideshow() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const section = useRef<HTMLElement>(null);
+  const slide = slides[activeIndex];
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (reducedMotion.matches || section.current?.matches(":hover, :focus-within")) return;
+      setActiveIndex((index) => (index + 1) % slides.length);
+    }, slideDuration);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <section className="relative overflow-hidden bg-neutral-100" aria-label="Product slideshow">
-      <div className="hero-slide-track flex">
-        {loop.map((slide, index) => (
-          <Link
-            key={`${slide.src}-${index}`}
-            href={slide.href}
-            className="relative h-[48vh] w-screen shrink-0 sm:h-[64vh] lg:h-[72vh]"
-          >
-            <Image
-              src={slide.src}
-              alt={slide.alt}
-              fill
-              priority={index === 0}
-              sizes="100vw"
-              className="object-cover"
-            />
-          </Link>
-        ))}
-      </div>
+    <section ref={section} className="bg-neutral-100" aria-label="Product slideshow">
+      <Link href={slide.href} className="relative block aspect-[3/2] w-full sm:max-h-[64vh] lg:max-h-[72vh]">
+        <Image
+          key={slide.src}
+          src={slide.src}
+          alt={slide.alt}
+          fill
+          preload={activeIndex === 0}
+          loading={activeIndex === 0 ? undefined : "eager"}
+          sizes="(min-width: 1024px) min(100vw, 108vh), (min-width: 640px) min(100vw, 96vh), 100vw"
+          className="hero-slide-image object-contain"
+        />
+      </Link>
     </section>
   );
 }
