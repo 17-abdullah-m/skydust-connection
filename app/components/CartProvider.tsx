@@ -16,6 +16,7 @@ type CartContextValue = {
   count: number;
   total: number;
   add: (line: Omit<CartLine, "qty">) => void;
+  decrease: (slug: string) => void;
   remove: (slug: string) => void;
   clear: () => void;
 };
@@ -46,6 +47,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return [...current, { ...line, qty: 1 }];
         });
       },
+      decrease: (slug) => setLines((current) =>
+        current.map((line) => line.slug === slug ? { ...line, qty: Math.max(1, line.qty - 1) } : line),
+      ),
       remove: (slug) => setLines((current) => current.filter((item) => item.slug !== slug)),
       clear: () => setLines([]),
     };

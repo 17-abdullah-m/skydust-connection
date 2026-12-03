@@ -5,7 +5,7 @@ import { useState } from "react";
 import { placeOrderAction } from "@/app/actions/orders";
 import { useCart } from "./CartProvider";
 
-export function CheckoutButton() {
+export function CheckoutButton({ cartPath = "/cart" }: { cartPath?: "/cart" | "/emerald/bag" }) {
   const { lines, clear } = useCart();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -14,20 +14,27 @@ export function CheckoutButton() {
   async function checkout() {
     setError(null);
     setPending(true);
-    const session = await fetch("/api/session").then((res) => res.json());
-    if (!session.user) {
-      router.push("/login?next=/cart");
-      return;
+    try {
+      const response = await fetch("/api/session");
+      if (!response.ok) throw new Error("Session request failed");
+      const session = await response.json();
+      if (!session.user) {
+        router.push(`/login?next=${encodeURIComponent(cartPath)}`);
+        return;
+      }
+      const result = await placeOrderAction(lines.map((line) => ({ slug: line.slug, qty: line.qty })));
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      clear();
+      router.push("/dashboard/orders");
+      router.refresh();
+    } catch {
+      setError("Checkout is temporarily unavailable. Please try again.");
+    } finally {
+      setPending(false);
     }
-    const result = await placeOrderAction(lines.map((line) => ({ slug: line.slug, qty: line.qty })));
-    setPending(false);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    clear();
-    router.push("/dashboard/orders");
-    router.refresh();
   }
 
   return (
