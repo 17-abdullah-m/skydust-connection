@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { formatPrice, getProduct } from "@/lib/products";
 import { AddToCartButton } from "@/app/components/AddToCartButton";
 import { categoryOf } from "../../catalog";
-import { Packshot } from "../../Packshot";
+import { ProductPhoto } from "@/app/components/ProductPhoto";
 import styles from "../../store.module.css";
 
 export default async function EmeraldProduct({ params }: PageProps<"/emerald/products/[slug]">) {
@@ -15,7 +15,7 @@ export default async function EmeraldProduct({ params }: PageProps<"/emerald/pro
     <main className={styles.detail}>
       <Link className={styles.textLink} href={`/emerald?view=${categoryOf(product)}#collection`}>← Back to collection</Link>
       <div className={styles.detailGrid}>
-        <Packshot product={product} large />
+        <ProductPhoto product={product} size="hero" priority />
         <div className={styles.detailCopy}>
           <p className={styles.eyebrow}>{product.labelKind} · {product.volume}</p>
           <h1>{product.title}</h1>
@@ -25,7 +25,6 @@ export default async function EmeraldProduct({ params }: PageProps<"/emerald/pro
           <div className={styles.buy}>
             <AddToCartButton slug={slug} title={product.title} price={product.price} image={product.image} />
           </div>
-          <small>Packaging shown is a concept mockup.</small>
         </div>
       </div>
     </main>

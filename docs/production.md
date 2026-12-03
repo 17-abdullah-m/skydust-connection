@@ -1,6 +1,6 @@
 # Emerald production setup
 
-The original storefront is at `/`, with updated product packaging in its existing photo slots. The earlier `/emerald` links redirect to the original storefront, cart, or corresponding product. Test Preview before promoting a deployment.
+The original storefront is at `/`, with updated product packaging in its existing photo slots. The Emerald storefront is available at `/emerald` alongside the original storefront. Test Preview before promoting a deployment.
 
 ## Database and sessions
 

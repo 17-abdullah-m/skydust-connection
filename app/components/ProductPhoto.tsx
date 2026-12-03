@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { type Product } from "@/lib/products";
+import { productPackshot } from "./product-packshots";
 import { StockBadge } from "./StockBadge";
 import styles from "./ProductPackaging.module.css";
 
@@ -14,11 +15,8 @@ export function ProductPhoto({
   size?: PhotoSize;
   priority?: boolean;
 }) {
-  // These catalog lines have photographs of the matching product family and scent.
-  const hasMatchingPhoto =
-    product.collection === "candles" ||
-    product.collection === "aroma-oils-diffusers" ||
-    product.collection === "room-diffusers";
+  const { src, isConcept, count } = productPackshot(product);
+  const description = `${product.title}${isConcept ? ", product concept" : ""}`;
   const sizes =
     size === "hero"
       ? "(min-width: 1024px) 27vw, 56vw"
@@ -36,21 +34,15 @@ export function ProductPhoto({
         className={`${styles.stage} absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-105`}
         data-collection={product.collection}
       >
-        {hasMatchingPhoto && (
-          <div className={styles.photo}>
-            <Image
-              src={product.image}
-              alt={product.title}
-              fill
-              preload={priority}
-              sizes={sizes}
-              className="object-contain"
-            />
-          </div>
-        )}
+        <div className={styles.photoSet} data-count={count} data-concept={isConcept} role="img" aria-label={description}>
+          {Array.from({ length: count }, (_, index) => (
+            <div className={styles.photo} key={index}>
+              <Image src={src} alt="" fill preload={priority && index === 0} sizes={sizes} className="object-contain" />
+            </div>
+          ))}
+        </div>
         <div
           className={styles.carton}
-          data-with-photo={hasMatchingPhoto}
           role="img"
           aria-label={`${product.title}, ${product.volume}, packaging concept`}
         >
@@ -61,7 +53,7 @@ export function ProductPhoto({
             <small>{product.volume}</small>
           </div>
         </div>
-        {size !== "thumb" && <span className={styles.caption}>Packaging concept</span>}
+        {size !== "thumb" && <span className={styles.caption}>{isConcept ? "Product & packaging concept" : "Packaging concept"}</span>}
       </div>
       {size !== "thumb" ? <StockBadge stock={product.stock} /> : null}
     </div>

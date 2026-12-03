@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice, products } from "@/lib/products";
 import { categories, categoryOf } from "./catalog";
+import { ProductPhoto } from "../components/ProductPhoto";
 import { Packshot } from "./Packshot";
 import styles from "./store.module.css";
 
@@ -71,7 +72,7 @@ export default async function EmeraldPage({ searchParams }: PageProps<"/emerald"
           {visible.map((product) => (
             <article className={styles.card} key={product.slug}>
               <Link href={`/emerald/products/${product.slug}`}>
-                <Packshot product={product} />
+                {active === "featured" ? <Packshot product={product} /> : <ProductPhoto product={product} />}
                 <p className={styles.productType}>{product.labelKind} · {product.volume}</p>
                 <h3>{product.title}</h3>
               </Link>

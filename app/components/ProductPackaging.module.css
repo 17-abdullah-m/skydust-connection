@@ -4,7 +4,7 @@
   --carton-edge: #123b2f;
   --paper-light: #f3e9d3;
   --paper-dark: #efe5cf;
-  background-color: var(--photo-background);
+  background: radial-gradient(ellipse at 40% 38%, #fffc 0%, transparent 66%), var(--photo-background);
   container-type: inline-size;
   display: flex;
   align-items: center;
@@ -12,12 +12,15 @@
   isolation: isolate;
 }
 
-.stage[data-collection="room-diffusers"] {
+.stage[data-collection$="-diffusers"],
+.stage[data-collection="scent-trio"] {
   --photo-background: #eaece5;
   --carton-tint: #45615652;
 }
 
-.stage[data-collection*="oils"] {
+.stage[data-collection*="oils"],
+.stage[data-collection="samples"],
+.stage[data-collection="car-cartridges"] {
   --photo-background: #f2ede2;
   --carton-tint: #827a4c55;
   --carton-edge: #394234;
@@ -42,49 +45,74 @@
   --carton-edge: #31484b;
 }
 
+.photoSet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56%;
+  height: 82%;
+}
+
 .photo {
   position: relative;
-  width: 56%;
-  height: 87%;
+  width: 100%;
+  height: 100%;
+}
+
+.photoSet[data-count="2"] .photo {
+  flex: 0 0 54%;
+}
+
+.photoSet[data-count="3"] .photo {
+  flex: 0 0 42%;
+}
+
+.photoSet[data-count] .photo + .photo {
+  margin-inline-start: -12%;
 }
 
 .photo img {
   mix-blend-mode: multiply;
 }
 
+.photoSet[data-concept="true"] .photo img {
+  mask-image:
+    linear-gradient(to right, transparent, #000 8% 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8% 92%, transparent);
+  mask-composite: intersect;
+}
+
 .carton {
   position: relative;
   display: grid;
   place-items: center;
-  width: 47%;
-  height: 66%;
+  width: 34%;
+  height: 64%;
+  border-radius: 2px 4px 2px 2px;
   color: #1e4235;
   background:
     linear-gradient(var(--carton-tint), var(--carton-tint)),
     #164336 url("/emerald/carton.webp") center / cover;
-  box-shadow: 5px 8px 13px #412c2224, inset 1px 1px 2px #ffffff32;
+  box-shadow: 5px 9px 15px #352c2540, inset 1px 1px 0 #ffffff36, inset -5px 0 10px #102a203b;
 }
 
 .carton::before {
   position: absolute;
   inset: 0 100% 0 auto;
-  width: 7%;
+  width: 11%;
   content: "";
   transform: skewY(-18deg);
   transform-origin: right top;
   background: var(--carton-edge);
 }
 
-.carton[data-with-photo="true"] {
-  width: 34%;
-}
-
 .paper {
   display: grid;
   justify-items: center;
   gap: 1cqw;
-  width: 88%;
-  padding: 4cqw 1cqw;
+  width: 86%;
+  padding: 3.6cqw 1.1cqw;
+  border-radius: 1px;
   background: repeating-linear-gradient(112deg, var(--paper-light) 0 2px, var(--paper-dark) 2px 4px);
   box-shadow: 0 2px 3px #0c32283d;
   text-align: center;
@@ -98,6 +126,7 @@
 }
 
 .paper strong {
+  overflow-wrap: anywhere;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 4.2cqw;
   line-height: 1;
