@@ -16,7 +16,7 @@ export function CollectionHub({
               alt=""
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition duration-700 ease-out group-hover:scale-110"
+              className={`${item.image === "/products/packshots/car-diffuser-graphite.webp" ? "object-contain" : "object-cover"} transition duration-700 ease-out group-hover:scale-110`}
             />
           </div>
           <p className="mt-4 text-center text-sm tracking-[0.12em] uppercase">{item.label}</p>

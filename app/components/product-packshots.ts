@@ -9,8 +9,8 @@ const emeraldVessels: Record<string, string> = {
 };
 
 const conceptPhotos: Record<string, string> = {
-  "car-diffusers": "car-diffuser",
-  "bundle-car-diffusers": "car-diffuser",
+  "car-diffusers": "car-diffuser-graphite",
+  "bundle-car-diffusers": "car-diffuser-graphite",
   "ecoscent-diffusers": "ecoscent",
   "plug-in-diffusers": "plug-in",
   "scent-splash-diffusers": "scent-splash",

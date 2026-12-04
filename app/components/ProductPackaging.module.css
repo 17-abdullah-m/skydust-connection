@@ -109,9 +109,8 @@
 }
 
 .wordmarkFrame[data-surface="car"] {
-  --wordmark-x: 40%;
-  --wordmark-y: 75%;
-  --wordmark-size: 4cqw;
+  --wordmark-y: 60%;
+  --wordmark-size: 5.8cqw;
 }
 
 .wordmarkFrame[data-surface="ecoscent"] {
