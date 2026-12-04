@@ -5,7 +5,7 @@
 .wordmark {
   position: absolute;
   translate: -50% -50%;
-  color: #ffe3aa;
+  color: #000;
   font: 700 5.5cqw/1 var(--font-cormorant), Georgia, serif;
   letter-spacing: .06em;
   white-space: nowrap;
@@ -14,16 +14,22 @@
 
 .wordmark[data-bottle="diffuser"] {
   left: 28%;
-  top: 81%;
+  top: 80%;
 }
 
 .wordmark[data-bottle="oil"] {
-  left: 29%;
+  left: 28%;
   top: 75%;
 }
 
 .wordmark[data-bottle="spray"] {
   left: 27%;
   top: 69%;
-  color: #483518;
+}
+
+
+.wordmark:is([data-bottle="diffuser"], [data-bottle="oil"]) {
+  padding: 1.1cqw 1.2cqw;
+  border-radius: .3cqw;
+  background: #e9dec5;
 }
