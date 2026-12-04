@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { CollectionArtwork } from "./CollectionArtwork";
 import { HeroSlideshow } from "./HeroSlideshow";
 import { ProductGrid } from "./ProductGrid";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
@@ -34,13 +34,7 @@ export function HomePage() {
               <Link key={item.slug} href={`/collections/${item.slug}`} className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100">
                   <div className="absolute inset-0 transition-transform duration-[850ms] ease-out group-hover:scale-110">
-                    <Image
-                      src={item.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 20vw, 50vw"
-                      className="collection-kenburns object-cover"
-                    />
+                    <CollectionArtwork src={item.image} sizes="(min-width: 768px) 20vw, 50vw" animated />
                   </div>
                   <div className="pointer-events-none absolute inset-0 bg-black/0 transition duration-700 group-hover:bg-black/20" />
                 </div>
