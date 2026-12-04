@@ -71,3 +71,58 @@
   text-align: center;
   font-size: clamp(8px, 3cqw, 12px);
 }
+
+.photo:has(.wordmarkFrame) {
+  container-type: size;
+}
+
+.wordmarkFrame {
+  --wordmark-x: 50%;
+  --wordmark-y: 64%;
+  --wordmark-size: 5.2cqw;
+  --wordmark-color: #493913;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.wordmarkFrame > span {
+  position: absolute;
+  inset: var(--wordmark-y) auto auto var(--wordmark-x);
+  translate: -50% -50%;
+  color: var(--wordmark-color);
+  font: 700 var(--wordmark-size)/1 var(--font-cormorant), Georgia, serif;
+  letter-spacing: .07em;
+}
+
+.wordmarkFrame[data-pale-gold="true"],
+.wordmarkFrame:is([data-surface="oil"], [data-surface="car"], [data-surface="splash"]) {
+  --wordmark-color: #ffe3a8;
+}
+
+.wordmarkFrame[data-surface="oil"] {
+  --wordmark-y: 72%;
+}
+
+.wordmarkFrame[data-surface="car"] {
+  --wordmark-x: 40%;
+  --wordmark-y: 75%;
+  --wordmark-size: 4cqw;
+}
+
+.wordmarkFrame[data-surface="ecoscent"] {
+  --wordmark-y: 56%;
+}
+
+.wordmarkFrame[data-surface="plug-in"] {
+  --wordmark-x: 42%;
+  --wordmark-y: 40%;
+}
+
+.wordmarkFrame[data-surface="spray"] {
+  --wordmark-y: 68%;
+}

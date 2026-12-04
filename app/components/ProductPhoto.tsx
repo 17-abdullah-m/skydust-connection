@@ -15,7 +15,7 @@ export function ProductPhoto({
   size?: PhotoSize;
   priority?: boolean;
 }) {
-  const { src, isConcept, count } = productPackshot(product);
+  const { src, isConcept, count, wordmark, paleGold } = productPackshot(product);
   const description = `${product.title}${isConcept ? ", product concept" : ""}`;
   const sizes =
     size === "hero"
@@ -38,6 +38,11 @@ export function ProductPhoto({
           {Array.from({ length: count }, (_, index) => (
             <div className={styles.photo} key={index}>
               <Image src={src} alt="" fill preload={priority && index === 0} sizes={sizes} className="object-contain" />
+              {wordmark && (
+                <span className={styles.wordmarkFrame} data-surface={wordmark} data-pale-gold={paleGold} aria-hidden="true">
+                  <span>SKYDUST</span>
+                </span>
+              )}
             </div>
           ))}
         </div>

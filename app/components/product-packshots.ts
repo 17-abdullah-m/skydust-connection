@@ -24,15 +24,40 @@ const conceptPhotos: Record<string, string> = {
   "luxury-spray": "spray-luxury",
 };
 
+const wordmarkSurfaces: Record<string, string> = {
+  "room-diffusers": "room",
+  "scent-trio": "room",
+  "car-diffusers": "car",
+  "bundle-car-diffusers": "car",
+  "ecoscent-diffusers": "ecoscent",
+  "plug-in-diffusers": "plug-in",
+  "scent-splash-diffusers": "splash",
+  "hotel-oils": "oil",
+  "mino-oils": "oil",
+  "premium-reeds-refill": "oil",
+  "luxury-reeds-refill": "oil",
+  "premium-spray": "spray",
+  "luxury-spray": "spray",
+};
+
+const darkRoomFinishes = new Set([
+  "Arabian Amber", "Black Tea", "Cedar Mist", "Fig Orchard", "Honey Tobacco",
+  "Incense Noir", "Midnight Oud", "Rain Vetiver", "Rosewood", "Royal Saffron", "Velvet Rose",
+]);
+
 export function productPackshot(product: Product) {
   const emeraldVessel = emeraldVessels[product.collection];
   const concept = emeraldVessel ?? conceptPhotos[product.collection];
+  const wordmark = wordmarkSurfaces[product.collection];
+  const paleGold = wordmark === "room" && darkRoomFinishes.has(product.scent);
   const count = product.collection === "bundle-car-diffusers" ? 2 : product.collection === "scent-trio" ? 3 : 1;
 
   return {
     src: concept ? `/products/packshots/${concept}.webp` : product.image,
     isConcept: Boolean(concept),
     hasEmeraldVessel: Boolean(emeraldVessel),
+    wordmark,
+    paleGold,
     count,
   };
 }
