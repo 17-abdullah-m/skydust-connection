@@ -7,7 +7,7 @@ import styles from "./store.module.css";
 
 export function Packshot({ product, large = false }: { product: Product; large?: boolean }) {
   const { hasEmeraldVessel, wordmark } = productPackshot(product);
-  if (product.catalogueSpecs || hasEmeraldVessel || wordmark || product.collection === "aroma-oils-diffusers") {
+  if (hasEmeraldVessel || wordmark || product.collection === "aroma-oils-diffusers") {
     return <ProductPhoto product={product} size={large ? "hero" : "card"} />;
   }
 

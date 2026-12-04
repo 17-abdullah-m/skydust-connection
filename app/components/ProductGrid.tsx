@@ -10,11 +10,11 @@ export function ProductCard({ product }: { product: Product }) {
       <Link href={`/products/${product.slug}`} className="block">
         <ProductPhoto product={product} size="card" />
         <h3 className="mt-3 text-center text-sm font-medium">{product.title}</h3>
-        {product.volume && <p className="mt-0.5 text-center text-[11px] tracking-wide text-neutral-500">{product.volume}</p>}
         {product.price === null ? (
           <p className="mt-1 text-center text-sm text-neutral-600">Price on request</p>
         ) : (
           <>
+            <p className="mt-0.5 text-center text-[11px] tracking-wide text-neutral-500">{product.volume}</p>
             <div className="mt-1">
               <PriceDisplay amount={product.price} compareAt={product.compareAt} />
             </div>

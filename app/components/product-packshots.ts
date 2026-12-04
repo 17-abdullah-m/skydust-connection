@@ -46,8 +46,6 @@ const darkRoomFinishes = new Set([
 ]);
 
 export function productPackshot(product: Product) {
-  if (product.catalogueSpecs) return { src: product.image, isConcept: false, hasEmeraldVessel: false, wordmark: undefined, paleGold: false, count: 1 };
-
   const emeraldVessel = emeraldVessels[product.collection];
   const concept = emeraldVessel ?? conceptPhotos[product.collection];
   const machine = product.slug.startsWith("diffuser-machine-");

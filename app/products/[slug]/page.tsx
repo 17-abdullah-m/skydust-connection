@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CatalogueSpecs } from "@/app/components/CatalogueSpecs";
 import { AddToCartButton } from "../../components/AddToCartButton";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 import { PriceDisplay } from "../../components/PriceDisplay";
@@ -50,7 +49,6 @@ export default async function ProductPage({
             </>
           )}
           <p className="mt-5 max-w-md text-sm leading-6 text-[#555]">{product.blurb}</p>
-          <CatalogueSpecs product={product} />
           <div className="mt-8 max-w-sm">
             {product.price === null ? (
               <Link href="/contact" className="inline-flex rounded-full bg-[#111] px-5 py-2.5 text-sm font-medium text-white">
