@@ -73,10 +73,10 @@ export default async function EmeraldPage({ searchParams }: PageProps<"/emerald"
             <article className={styles.card} key={product.slug}>
               <Link href={`/emerald/products/${product.slug}`}>
                 {active === "featured" ? <Packshot product={product} /> : <ProductPhoto product={product} />}
-                <p className={styles.productType}>{product.labelKind} · {product.volume}</p>
+                <p className={styles.productType}>{product.labelKind}{product.volume && ` · ${product.volume}`}</p>
                 <h3>{product.title}</h3>
               </Link>
-              <p className={styles.price}>{formatPrice(product.price)}</p>
+              <p className={styles.price}>{product.price === null ? "Price on request" : formatPrice(product.price)}</p>
             </article>
           ))}
         </div>

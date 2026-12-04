@@ -3,7 +3,7 @@ export type ProductKind = "bottle" | "diffuser";
 export type Product = {
   slug: string;
   title: string;
-  price: number;
+  price: number | null;
   compareAt?: number;
   image: string;
   collection: string;
@@ -393,9 +393,30 @@ const catalog = [
   },
 ];
 
-export const products: Product[] = catalog.flatMap((entry) =>
-  line({ ...entry, tags: [entry.collection] }),
-);
+const roomMachineConcepts = [
+  ["graphite", "Graphite", "A charcoal front with brushed champagne sides and a slim light accent."],
+  ["ivory", "Ivory", "A warm white housing with rounded edges, a dark display and a slim viewing window."],
+  ["obsidian", "Obsidian", "A satin black housing with a recessed display and softened corners."],
+] as const;
+
+export const products: Product[] = [
+  ...catalog.flatMap((entry) => line({ ...entry, tags: [entry.collection] })),
+  ...roomMachineConcepts.map(([finish, name, blurb]): Product => ({
+    slug: `diffuser-machine-${finish}`,
+    title: `SKYDUST ${name} Diffuser Machine`,
+    price: null,
+    image: `/products/packshots/diffuser-machine-${finish}.webp`,
+    collection: "room-diffusers",
+    tags: ["diffusers"],
+    blurb,
+    kind: "diffuser",
+    scent: "",
+    volume: "",
+    labelKind: "Room diffuser machine",
+    labelUse: "",
+    stock: 0,
+  })),
+];
 
 export type Collection = {
   slug: string;

@@ -17,13 +17,17 @@ export default async function EmeraldProduct({ params }: PageProps<"/emerald/pro
       <div className={styles.detailGrid}>
         <ProductPhoto product={product} size="hero" priority />
         <div className={styles.detailCopy}>
-          <p className={styles.eyebrow}>{product.labelKind} · {product.volume}</p>
+          <p className={styles.eyebrow}>{product.labelKind}{product.volume && ` · ${product.volume}`}</p>
           <h1>{product.title}</h1>
-          <p className={styles.price}>{formatPrice(product.price)}</p>
+          <p className={styles.price}>{product.price === null ? "Price on request" : formatPrice(product.price)}</p>
           <p>{product.blurb}</p>
-          <p>{product.labelUse}</p>
+          {product.labelUse && <p>{product.labelUse}</p>}
           <div className={styles.buy}>
-            <AddToCartButton slug={slug} title={product.title} price={product.price} image={product.image} />
+            {product.price === null ? (
+              <Link href="/contact" className={styles.primary}>Enquire about this machine</Link>
+            ) : (
+              <AddToCartButton slug={slug} title={product.title} price={product.price} image={product.image} />
+            )}
           </div>
         </div>
       </div>

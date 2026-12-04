@@ -125,3 +125,13 @@
 .wordmarkFrame[data-surface="spray"] {
   --wordmark-y: 68%;
 }
+
+.wordmarkFrame[data-surface="machine"] {
+  --wordmark-x: 46%;
+  --wordmark-y: 52%;
+}
+
+.wordmarkFrame[data-surface="machine"][data-pale-gold="false"] {
+  --wordmark-x: 42%;
+  --wordmark-size: 4.8cqw;
+}

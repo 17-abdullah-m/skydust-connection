@@ -28,7 +28,7 @@ export function ProductPhoto({
     <div
       className={`relative overflow-hidden bg-[#f6f4f0] ${
         size === "thumb" ? "h-24 w-24" : "aspect-square"
-      } ${product.stock <= 0 ? "grayscale-[0.35]" : ""}`}
+      } ${product.price !== null && product.stock <= 0 ? "grayscale-[0.35]" : ""}`}
     >
       <div
         className={`${styles.stage} absolute inset-0 origin-center transition duration-700 ease-out group-hover:scale-105`}
@@ -48,7 +48,7 @@ export function ProductPhoto({
         </div>
         {isConcept && size !== "thumb" && <span className={styles.caption}>Product concept</span>}
       </div>
-      {size !== "thumb" ? <StockBadge stock={product.stock} /> : null}
+      {size !== "thumb" && product.price !== null ? <StockBadge stock={product.stock} /> : null}
     </div>
   );
 }

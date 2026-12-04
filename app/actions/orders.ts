@@ -26,6 +26,9 @@ export async function placeOrderAction(
     if (!product) {
       return publicError("A product in your cart is no longer available.");
     }
+    if (product.price === null) {
+      return publicError(`${product.title} is available by enquiry.`);
+    }
     if (product.stock <= 0) {
       return publicError(`${product.title} is out of stock.`);
     }

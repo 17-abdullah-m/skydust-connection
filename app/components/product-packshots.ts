@@ -48,13 +48,16 @@ const darkRoomFinishes = new Set([
 export function productPackshot(product: Product) {
   const emeraldVessel = emeraldVessels[product.collection];
   const concept = emeraldVessel ?? conceptPhotos[product.collection];
-  const wordmark = wordmarkSurfaces[product.collection];
-  const paleGold = wordmark === "room" && darkRoomFinishes.has(product.scent);
+  const machine = product.slug.startsWith("diffuser-machine-");
+  const wordmark = machine ? "machine" : wordmarkSurfaces[product.collection];
+  const paleGold = wordmark === "machine"
+    ? product.slug !== "diffuser-machine-ivory"
+    : wordmark === "room" && darkRoomFinishes.has(product.scent);
   const count = product.collection === "bundle-car-diffusers" ? 2 : product.collection === "scent-trio" ? 3 : 1;
 
   return {
     src: concept ? `/products/packshots/${concept}.webp` : product.image,
-    isConcept: Boolean(concept),
+    isConcept: Boolean(concept) || machine,
     hasEmeraldVessel: Boolean(emeraldVessel),
     wordmark,
     paleGold,

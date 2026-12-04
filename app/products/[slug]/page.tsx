@@ -30,26 +30,38 @@ export default async function ProductPage({
             SKYDUST · {product.collection.replace("-", " ")}
           </p>
           <h1 className="mt-3 text-4xl font-semibold">{product.title}</h1>
-          <p className="mt-2 text-sm tracking-wide text-neutral-500">{product.volume}</p>
-          <div className="mt-4">
-            <PriceDisplay
-              amount={product.price}
-              compareAt={product.compareAt}
-              align="start"
-              size="lg"
-            />
-          </div>
-          <div className="mt-3">
-            <StockStatus stock={product.stock} align="start" />
-          </div>
+          {product.price === null ? (
+            <p className="mt-4 text-sm font-medium">Price on request</p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm tracking-wide text-neutral-500">{product.volume}</p>
+              <div className="mt-4">
+                <PriceDisplay
+                  amount={product.price}
+                  compareAt={product.compareAt}
+                  align="start"
+                  size="lg"
+                />
+              </div>
+              <div className="mt-3">
+                <StockStatus stock={product.stock} align="start" />
+              </div>
+            </>
+          )}
           <p className="mt-5 max-w-md text-sm leading-6 text-[#555]">{product.blurb}</p>
           <div className="mt-8 max-w-sm">
-            <AddToCartButton
-              slug={product.slug}
-              title={product.title}
-              price={product.price}
-              image={product.image}
-            />
+            {product.price === null ? (
+              <Link href="/contact" className="inline-flex rounded-full bg-[#111] px-5 py-2.5 text-sm font-medium text-white">
+                Enquire about this machine
+              </Link>
+            ) : (
+              <AddToCartButton
+                slug={product.slug}
+                title={product.title}
+                price={product.price}
+                image={product.image}
+              />
+            )}
           </div>
           <Link href="/shop" className="mt-6 text-sm underline underline-offset-4">
             Back to shop
