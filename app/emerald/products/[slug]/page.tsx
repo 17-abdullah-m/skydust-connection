@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogueSpecs } from "@/app/components/CatalogueSpecs";
 import { formatPrice, getProduct } from "@/lib/products";
 import { AddToCartButton } from "@/app/components/AddToCartButton";
 import { categoryOf } from "../../catalog";
@@ -22,6 +23,7 @@ export default async function EmeraldProduct({ params }: PageProps<"/emerald/pro
           <p className={styles.price}>{product.price === null ? "Price on request" : formatPrice(product.price)}</p>
           <p>{product.blurb}</p>
           {product.labelUse && <p>{product.labelUse}</p>}
+          <CatalogueSpecs product={product} />
           <div className={styles.buy}>
             {product.price === null ? (
               <Link href="/contact" className={styles.primary}>Enquire about this machine</Link>

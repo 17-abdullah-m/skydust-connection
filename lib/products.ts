@@ -1,3 +1,5 @@
+import { machineCatalogue } from "./machine-catalogue";
+
 export type ProductKind = "bottle" | "diffuser";
 
 export type Product = {
@@ -15,6 +17,7 @@ export type Product = {
   labelKind: string;
   labelUse: string;
   stock: number;
+  catalogueSpecs?: { coverage: string; power: string };
 };
 
 const scents = [
@@ -416,6 +419,25 @@ export const products: Product[] = [
     labelUse: "",
     stock: 0,
   })),
+  ...machineCatalogue.map(([code, model, capacity, coverage, power]): Product => {
+    const isCarModel = ["gas-50n", "gas-20n", "dbc22g002"].includes(code);
+    return {
+      slug: `catalogue-${code}`,
+      title: model,
+      price: null,
+      image: `/products/catalogue/${code}.webp`,
+      collection: isCarModel ? "car-diffusers" : "room-diffusers",
+      tags: ["machine-catalogue"],
+      blurb: isCarModel ? "Compact scent diffuser for car or home use." : "Fragrance diffuser machine.",
+      kind: "diffuser",
+      scent: "",
+      volume: capacity,
+      labelKind: "Diffuser machine",
+      labelUse: "",
+      stock: 0,
+      catalogueSpecs: { coverage, power },
+    };
+  }),
 ];
 
 export type Collection = {
@@ -431,6 +453,7 @@ export const collections: Collection[] = [
   { slug: "reeds", title: "Reeds Diffusers", image: "/collections/emerald-reeds.webp", featured: true },
   { slug: "candles", title: "Scented Candles", image: "/collections/emerald-candles.webp", featured: true },
   { slug: "room-spray", title: "Room Spray", image: "/collections/spray-packaging.webp", featured: true },
+  { slug: "machine-catalogue", title: "Machine Catalogue", image: "/slides/catalogue-commercial.webp" },
   { slug: "room-diffusers", title: "Diffusers", image: "/collections/diffusers-packaging.webp" },
   { slug: "car-diffusers", title: "Diffusers For Cars", image: "/products/packshots/car-diffuser-graphite.webp" },
   { slug: "ecoscent-diffusers", title: "Ecoscent Diffusers", image: "/collections/diffusers-packaging.webp" },
@@ -477,6 +500,7 @@ export const megaNav = [
     children: [
       { href: "/collections/car-diffusers", label: "Car Diffusers" },
       { href: "/collections/room-diffusers", label: "Diffusers" },
+      { href: "/collections/machine-catalogue", label: "Machine Catalogue" },
     ],
   },
   {

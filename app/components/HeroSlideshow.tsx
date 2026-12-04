@@ -29,6 +29,24 @@ const slides = [
     href: "/collections/aroma-oils-diffusers",
     alt: "SKYDUST aroma oils",
   },
+  {
+    src: "/slides/catalogue-room.webp",
+    href: "/collections/machine-catalogue",
+    alt: "Compact scent diffusers on a living room console",
+    fullFrame: true,
+  },
+  {
+    src: "/slides/catalogue-car.webp",
+    href: "/collections/car-diffusers",
+    alt: "Compact scent diffuser in a car interior",
+    fullFrame: true,
+  },
+  {
+    src: "/slides/catalogue-commercial.webp",
+    href: "/collections/machine-catalogue",
+    alt: "Commercial scent diffuser in a meeting room",
+    fullFrame: true,
+  },
 ];
 
 const loop = [...slides, ...slides];
@@ -36,7 +54,7 @@ const loop = [...slides, ...slides];
 export function HeroSlideshow() {
   return (
     <section className="relative overflow-hidden bg-neutral-100" aria-label="Product slideshow">
-      <div className="hero-slide-track flex">
+      <div className="hero-slide-track flex" style={{ animationDuration: `${slides.length * 5.6}s` }}>
         {loop.map((slide, index) => (
           <Link
             key={`${slide.src}-${index}`}
@@ -49,7 +67,7 @@ export function HeroSlideshow() {
               fill
               priority={index === 0}
               sizes="100vw"
-              className="object-cover"
+              className={slide.fullFrame ? "object-contain" : "object-cover"}
             />
           </Link>
         ))}
