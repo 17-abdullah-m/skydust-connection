@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CollectionArtwork } from "./CollectionArtwork";
 
 export function CollectionHub({
   items,
@@ -11,7 +11,13 @@ export function CollectionHub({
       {items.map((item) => (
         <Link key={item.href} href={item.href} className="group block">
           <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100">
-            <CollectionArtwork src={item.image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" />
+            <Image
+              src={item.image}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover transition duration-700 ease-out group-hover:scale-110"
+            />
           </div>
           <p className="mt-4 text-center text-sm tracking-[0.12em] uppercase">{item.label}</p>
         </Link>
